@@ -1,0 +1,6 @@
+.env
+diskclient.log
+__pycache__/
+result.json
+.venv/
+.vscode/
