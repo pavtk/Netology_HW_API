@@ -8,7 +8,7 @@ logger = logging.getLogger('client')
 
 CREATE_FOLDER_ERROR_TEMPLATE = 'Ошибка при создании папки: {status_code} - {text}'
 GET_FILE_NAME_ERROR_TEMPLATE = 'Ошибка при получении имени файла: {error}'
-UPLOAD_FILE_ERROR_TEMPLATE = 'Ошибка при загрзуке файла на диск: {error}'
+UPLOAD_FILE_ERROR_TEMPLATE = 'Ошибка при загрузке файла на диск: {error}'
 
 
 class YandexDiskClient:
@@ -21,7 +21,7 @@ class YandexDiskClient:
     def __init__(self, token):
         self.token = token
         self.headers = {
-            'Authorization': self.token,
+            'Authorization': f'OAuth {self.token}',
         }
 
     def create_folder(self, folder_name: str = BASE_FOLDER) -> None:
@@ -93,5 +93,4 @@ class YandexDiskClient:
             message = UPLOAD_FILE_ERROR_TEMPLATE.format(error=str(e))
             logger.error(message)
             raise Exception(message)
-        print(type(response))
         return response
