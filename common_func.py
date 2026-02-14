@@ -31,7 +31,7 @@ def get_file_url(text_for_image: str) -> str:
     return url
 
 
-def get_file_size_by_url(url: str) -> int:
+def get_file_size_by_url(url: str) -> int | None:
     """
     Возвращает размер картинки по url
     """
@@ -41,7 +41,8 @@ def get_file_size_by_url(url: str) -> int:
         message = GET_FILE_SIZE_ERROR_TEMPLATE.format(error=str(e))
         logger.error(message)
         raise Exception(message)
-    return response.headers['Content-Length']
+    size = response.headers.get('Content-Length')
+    return int(size) if size else size
 
 
 def added_data_to_json(filename: str, data: dict) -> None:
