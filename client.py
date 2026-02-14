@@ -1,6 +1,8 @@
-from http import HTTPStatus
-import requests
 import logging
+from http import HTTPStatus
+
+import requests
+from requests.models import Response
 
 logger = logging.getLogger('client')
 
@@ -73,7 +75,7 @@ class YandexDiskClient:
             current_filename = f'{filename}_{count}.jpg'
         return current_filename
 
-    def upload_file_by_url(self, filename: str, url: str) -> str:
+    def upload_file_by_url(self, filename: str, url: str) -> Response:
 
         params = {
             'path': f'{self.BASE_FOLDER}/{filename}',
@@ -91,4 +93,5 @@ class YandexDiskClient:
             message = UPLOAD_FILE_ERROR_TEMPLATE.format(error=str(e))
             logger.error(message)
             raise Exception(message)
+        print(type(response))
         return response

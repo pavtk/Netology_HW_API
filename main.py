@@ -2,9 +2,10 @@ import logging
 import logging.config
 
 from tqdm import tqdm
+
 from client import YandexDiskClient
+from common_func import added_data_to_json, get_file_size_by_url, get_file_url
 from settings import AUTH_TOKEN
-from common_func import added_data_to_json, get_file_url, get_file_size_by_url
 
 logging.config.fileConfig('logging.conf')
 

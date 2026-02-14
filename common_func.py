@@ -1,11 +1,10 @@
 import json
 import logging
 import os
+
 import requests
 
-
 from settings import CAT_API_URL
-
 
 logger = logging.getLogger('root')
 
