@@ -2,7 +2,6 @@ import logging
 from http import HTTPStatus
 
 import requests
-from requests.models import Response
 
 logger = logging.getLogger('client')
 
@@ -32,19 +31,21 @@ class YandexDiskClient:
         response = requests.put(
             url,
             headers=self.headers,
-            params=params
+            params=params,
+            timeout=30
         )
-        if response.status_code not in (HTTPStatus.CONFLICT, HTTPStatus.CREATED):
+
+        if response.status_code == HTTPStatus.CONFLICT:
+            logger.info(f'Папка с именем {folder_name} уже существует')
+        elif 200 <= response.status_code < 300:
+            logger.info(f'Папка {folder_name} успешно создана')
+        else:
             message = CREATE_FOLDER_ERROR_TEMPLATE.format(
                 status_code=response.status_code,
                 text=response.text
             )
             logger.error(message)
             raise RuntimeError(message)
-        elif response.status_code == HTTPStatus.CONFLICT:
-            logger.info(f'Папка с именем {folder_name} уже существует')
-        else:
-            logger.info(f'Папка {folder_name} успешно создана')
 
     def get_filename(self, filename: str, path=BASE_FOLDER) -> str:
         """
@@ -57,7 +58,8 @@ class YandexDiskClient:
             response = requests.get(
                 self.BASE_URL,
                 headers=self.headers,
-                params={'path': path}
+                params={'path': path},
+                timeout=30
             )
             response.raise_for_status()
         except requests.exceptions.RequestException as e:
@@ -75,7 +77,7 @@ class YandexDiskClient:
             current_filename = f'{filename}_{count}.jpg'
         return current_filename
 
-    def upload_file_by_url(self, filename: str, url: str) -> Response:
+    def upload_file_by_url(self, filename: str, url: str) -> dict:
 
         params = {
             'path': f'{self.BASE_FOLDER}/{filename}',
@@ -87,10 +89,11 @@ class YandexDiskClient:
                 url=f'{self.BASE_URL}/upload',
                 headers=self.headers,
                 params=params,
+                timeout=30
             )
             response.raise_for_status()
         except requests.exceptions.RequestException as e:
             message = UPLOAD_FILE_ERROR_TEMPLATE.format(error=str(e))
             logger.error(message)
             raise Exception(message)
-        return response
+        return response.json()

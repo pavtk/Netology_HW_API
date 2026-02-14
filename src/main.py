@@ -4,10 +4,14 @@ import logging.config
 from tqdm import tqdm
 
 from client import YandexDiskClient
-from common_func import added_data_to_json, get_file_size_by_url, get_file_url
 from settings import AUTH_TOKEN
+from utils.common_func import (
+    added_data_to_json,
+    get_file_size_by_url,
+    get_file_url
+)
 
-logging.config.fileConfig('logging.conf')
+logging.config.fileConfig('../log/logging.conf')
 
 logger = logging.getLogger('root')
 
@@ -36,8 +40,9 @@ def main():
         filesize = get_file_size_by_url(image_url)
         pbar.update(5)
 
-        added_data_to_json('result.json', {filename: filesize})
+        added_data_to_json('../result.json', {filename: filesize})
         pbar.update(5)
+
 
 if __name__ == '__main__':
     main()

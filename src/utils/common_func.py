@@ -21,7 +21,7 @@ def get_file_url(text_for_image: str) -> str:
     params = {'json': 'true'}
     try:
         response = requests.get(
-            f'{CAT_API_URL}{text_for_image}', params=params)
+            f'{CAT_API_URL}{text_for_image}', params=params, timeout=30)
         response.raise_for_status()
     except requests.exceptions.RequestException as e:
         message = GET_URL_ERROR_TEMPLATE.format(error=str(e))
@@ -36,7 +36,7 @@ def get_file_size_by_url(url: str) -> int | None:
     Возвращает размер картинки по url
     """
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=30)
     except requests.exceptions.RequestException as e:
         message = GET_FILE_SIZE_ERROR_TEMPLATE.format(error=str(e))
         logger.error(message)
