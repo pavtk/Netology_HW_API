@@ -5,7 +5,7 @@ import logging
 logger = logging.getLogger('client')
 
 CREATE_FOLDER_ERROR_TEMPLATE = 'Ошибка при создании папки: {status_code} - {text}'
-GET_FILE_NMAE_ERROR_TEMPLATE = 'Ошибка при получении имени файла: {error}'
+GET_FILE_NAME_ERROR_TEMPLATE = 'Ошибка при получении имени файла: {error}'
 UPLOAD_FILE_ERROR_TEMPLATE = 'Ошибка при загрзуке файла на диск: {error}'
 
 
@@ -50,7 +50,7 @@ class YandexDiskClient:
         если файл существует, добавляет к имени число _{int}
         Возвращает имя файла  
         """
-        filename = f'{filename}.jpg'
+        current_filename = f'{filename}.jpg'
         try:
             response = requests.get(
                 self.BASE_URL,
@@ -59,7 +59,7 @@ class YandexDiskClient:
             )
             response.raise_for_status()
         except requests.exceptions.RequestException as e:
-            message = GET_FILE_NMAE_ERROR_TEMPLATE.format(error=str(e))
+            message = GET_FILE_NAME_ERROR_TEMPLATE.format(error=str(e))
             logger.error(message)
             raise Exception(message)
 
@@ -68,10 +68,10 @@ class YandexDiskClient:
             for file in response.json()['_embedded']['items']
         ]
         count = 0
-        while filename in files_in_path:
+        while current_filename in files_in_path:
             count += 1
-            filename = f'{filename}_{count}.jpg'
-        return filename
+            current_filename = f'{filename}_{count}.jpg'
+        return current_filename
 
     def upload_file_by_url(self, filename: str, url: str) -> str:
 
